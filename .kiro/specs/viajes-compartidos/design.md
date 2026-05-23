@@ -1,7 +1,7 @@
-# Design Document
+# Design Document — Orizon Routes
 
 ## Overview
-**Purpose**: La plataforma `viajes-compartidos` conecta conductores que tienen asientos disponibles en sus vehiculos con pasajeros que buscan transporte en una ruta especifica. El sistema gestiona el ciclo completo: registro de usuarios con roles, publicacion de viajes, busqueda, reserva con pago via PayPal Sandbox y comunicacion en tiempo real mediante chat.
+**Purpose**: La plataforma **Orizon Routes** conecta conductores que tienen asientos disponibles en sus vehiculos con pasajeros que buscan transporte en una ruta especifica.
 
 **Users**: Dos perfiles mutuamente excluyentes — conductores (publican viajes, gestionan vehiculos) y pasajeros (buscan viajes, reservan, chatean). Un usuario elige su rol al registrarse y no puede cambiarlo.
 

@@ -1,4 +1,4 @@
-# Requirements Document
+# Requirements Document — Orizon Routes
 
 ## Introduction
 Plataforma web monolítica que conecta transportistas y pasajeros. Los conductores registran sus vehículos y publican viajes con origen, destino, fecha, hora y precio por asiento. Los pasajeros buscan viajes según su ruta, se comunican con el conductor mediante chat en tiempo real y pagan su pasaje a traves de PayPal Sandbox.
