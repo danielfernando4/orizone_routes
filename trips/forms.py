@@ -1,14 +1,30 @@
 from django import forms
 from django.utils import timezone
 
-from .ecuador_locations import CIUDADES_CHOICES
+from .ecuador_locations import CIUDADES_LIST
 from .models import Trip
 from .osrm_client import get_route_info
 
 
 class TripForm(forms.ModelForm):
-    origin = forms.ChoiceField(label='Origen', choices=[('', '— Selecciona —')] + CIUDADES_CHOICES)
-    destination = forms.ChoiceField(label='Destino', choices=[('', '— Selecciona —')] + CIUDADES_CHOICES)
+    origin = forms.CharField(
+        label='Origen',
+        max_length=255,
+        widget=forms.TextInput(attrs={
+            'list': 'origin-list',
+            'placeholder': 'Escribe una ciudad, terminal o zona...',
+            'autocomplete': 'off',
+        })
+    )
+    destination = forms.CharField(
+        label='Destino',
+        max_length=255,
+        widget=forms.TextInput(attrs={
+            'list': 'dest-list',
+            'placeholder': 'Escribe una ciudad, terminal o zona...',
+            'autocomplete': 'off',
+        })
+    )
 
     class Meta:
         model = Trip
@@ -48,14 +64,16 @@ class TripForm(forms.ModelForm):
         departure = cleaned_data.get('departure_datetime')
         vehicle = cleaned_data.get('vehicle')
 
-        if origin and destination and origin == destination:
+        if origin and destination and origin.strip().lower() == destination.strip().lower():
             self.add_error('destination', "El destino no puede ser igual al origen.")
 
         if origin and destination and departure and vehicle:
             distance, duration = get_route_info(origin, destination)
             if distance is None or duration is None:
-                self.add_error('origin', "No se pudo calcular la ruta entre estas ciudades. Intenta con otras.")
-                self.add_error('destination', "No se pudo calcular la ruta entre estas ciudades. Intenta con otras.")
+                self.add_error(
+                    'origin',
+                    "No se pudo calcular la ruta. Verifica que el nombre de la ciudad sea correcto."
+                )
             else:
                 self.cleaned_data['_distance_km'] = distance
                 self.cleaned_data['_duration_minutes'] = duration
@@ -76,7 +94,8 @@ class TripForm(forms.ModelForm):
                     if t.departure_datetime < end and t.end_datetime > departure
                 ]
                 if overlapping:
-                    self.add_error('departure_datetime',
+                    self.add_error(
+                        'departure_datetime',
                         "Este vehículo ya tiene un viaje programado que se superpone con este horario."
                     )
 
@@ -84,11 +103,25 @@ class TripForm(forms.ModelForm):
 
 
 class SearchForm(forms.Form):
-    origin = forms.ChoiceField(
-        label='Origen', choices=[('', '— Todos —')] + CIUDADES_CHOICES, required=False,
+    origin = forms.CharField(
+        label='Origen',
+        max_length=255,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'list': 'origin-list',
+            'placeholder': 'Escribe una ciudad...',
+            'autocomplete': 'off',
+        })
     )
-    destination = forms.ChoiceField(
-        label='Destino', choices=[('', '— Todos —')] + CIUDADES_CHOICES, required=False,
+    destination = forms.CharField(
+        label='Destino',
+        max_length=255,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'list': 'dest-list',
+            'placeholder': 'Escribe una ciudad...',
+            'autocomplete': 'off',
+        })
     )
     ordering = forms.ChoiceField(
         label='Ordenar por',

@@ -17,6 +17,7 @@ logger = logging.getLogger(__name__)
 from .forms import TripForm, SearchForm
 from .models import Trip, Reservation
 from .paypal_client import get_paypal_client
+from .ecuador_locations import CIUDADES_LIST
 
 ITEMS_PER_PAGE = 9
 
@@ -80,6 +81,11 @@ class TripCreateView(LoginRequiredMixin, ConductorRequiredMixin, CreateView):
         messages.success(self.request, 'Viaje publicado exitosamente.')
         return super().form_valid(form)
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['CIUDADES_LIST'] = CIUDADES_LIST
+        return context
+
 
 class TripUpdateView(LoginRequiredMixin, ConductorRequiredMixin, UpdateView):
     model = Trip
@@ -108,6 +114,11 @@ class TripUpdateView(LoginRequiredMixin, ConductorRequiredMixin, UpdateView):
         form.instance.duration_minutes = form.cleaned_data.get('_duration_minutes', 0)
         messages.success(self.request, 'Viaje actualizado exitosamente.')
         return super().form_valid(form)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['CIUDADES_LIST'] = CIUDADES_LIST
+        return context
 
 
 class TripDeleteView(LoginRequiredMixin, ConductorRequiredMixin, DeleteView):
@@ -162,9 +173,9 @@ class SearchView(LoginRequiredMixin, PasajeroRequiredMixin, FormView):
         )
 
         if origin:
-            trips_qs = trips_qs.filter(origin=origin)
+            trips_qs = trips_qs.filter(origin__icontains=origin)
         if destination:
-            trips_qs = trips_qs.filter(destination=destination)
+            trips_qs = trips_qs.filter(destination__icontains=destination)
 
         trips = [t for t in trips_qs if t.available_seats > 0]
 
@@ -190,6 +201,7 @@ class SearchView(LoginRequiredMixin, PasajeroRequiredMixin, FormView):
             current_ordering=ordering,
             total_results=len(trips),
             has_filters=has_filters,
+            CIUDADES_LIST=CIUDADES_LIST,
         )
         return self.render_to_response(context)
 

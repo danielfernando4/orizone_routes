@@ -1,9 +1,21 @@
 {% extends 'base.html' %}
+{% load trip_filters %}
 
 {% block title %}Buscar Viajes — Orizon Routes{% endblock %}
 
 {% block content %}
 <h1>Viajes Disponibles</h1>
+
+<datalist id="origin-list">
+    {% for city in CIUDADES_LIST %}
+    <option value="{{ city }}">
+    {% endfor %}
+</datalist>
+<datalist id="dest-list">
+    {% for city in CIUDADES_LIST %}
+    <option value="{{ city }}">
+    {% endfor %}
+</datalist>
 
 <form method="get" class="search-form">
     <div class="search-fields">
