@@ -117,18 +117,17 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--surface);
-    color: var(--text);
+    background: #0f172a;
+    color: #f1f5f9;
     padding: 0.75rem 2rem;
-    border-bottom: 1px solid var(--border);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     position: sticky;
     top: 0;
     z-index: 100;
 }
 
 .navbar a {
-    color: var(--text);
+    color: #e2e8f0;
     text-decoration: none;
     font-size: 0.925rem;
     font-weight: 500;
@@ -136,27 +135,26 @@ main {
 }
 
 .navbar a:hover {
-    color: var(--accent);
+    color: #ffffff;
     text-decoration: none;
-    opacity: 1;
 }
 
 .nav-brand a {
-    font-size: 1.15rem;
+    font-size: 1.2rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    color: var(--text);
+    gap: 0.6rem;
+    color: #ffffff;
 }
 
 .nav-brand a:hover {
-    color: var(--text);
+    color: #ffffff;
 }
 
 .nav-logo {
-    height: 32px;
+    height: 38px;
     width: auto;
     vertical-align: middle;
 }
@@ -168,14 +166,22 @@ main {
     gap: 1.5rem;
 }
 
+.nav-links li a {
+    color: #cbd5e1;
+}
+
+.nav-links li a:hover {
+    color: #ffffff;
+}
+
 .nav-links form {
     margin: 0;
 }
 
 .btn-logout {
     background: transparent;
-    border: 1px solid var(--border);
-    color: var(--text-secondary);
+    border: 1px solid #475569;
+    color: #cbd5e1;
     padding: 0.4rem 1rem;
     border-radius: var(--radius-sm);
     cursor: pointer;
@@ -186,9 +192,9 @@ main {
 }
 
 .btn-logout:hover {
-    background: var(--bg);
-    border-color: var(--text-muted);
-    color: var(--text);
+    background: #1e293b;
+    border-color: #94a3b8;
+    color: #ffffff;
 }
 
 .navbar a {
