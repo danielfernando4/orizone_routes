@@ -6,13 +6,26 @@
     <title>{% block title %}Viajes Compartidos{% endblock %}</title>
     {% load static %}
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    {% block styles %}{% endblock %}
 </head>
 <body>
     {% include 'includes/navbar.html' %}
+
+    {% if messages %}
+    <div class="messages-container">
+        <ul class="messages">
+            {% for message in messages %}
+            <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
 
     <main>
         {% block content %}
         {% endblock %}
     </main>
+
+    {% block scripts %}{% endblock %}
 </body>
 </html>
