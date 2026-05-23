@@ -117,13 +117,78 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--accent);
-    color: white;
+    background: var(--surface);
+    color: var(--text);
     padding: 0.75rem 2rem;
-    box-shadow: var(--shadow);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
     position: sticky;
     top: 0;
     z-index: 100;
+}
+
+.navbar a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.925rem;
+    font-weight: 500;
+    transition: color 0.15s ease;
+}
+
+.navbar a:hover {
+    color: var(--accent);
+    text-decoration: none;
+    opacity: 1;
+}
+
+.nav-brand a {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text);
+}
+
+.nav-brand a:hover {
+    color: var(--text);
+}
+
+.nav-logo {
+    height: 32px;
+    width: auto;
+    vertical-align: middle;
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.nav-links form {
+    margin: 0;
+}
+
+.btn-logout {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 0.4rem 1rem;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.15s ease;
+}
+
+.btn-logout:hover {
+    background: var(--bg);
+    border-color: var(--text-muted);
+    color: var(--text);
 }
 
 .navbar a {
