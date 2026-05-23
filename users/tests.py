@@ -1,5 +1,9 @@
+from django.core import mail
 from django.test import TestCase, Client
 from django.urls import reverse
+from django.utils.encoding import force_bytes
+from django.utils.http import urlsafe_base64_encode
+from django.contrib.auth.tokens import default_token_generator
 
 from .models import User
 
@@ -203,3 +207,57 @@ class RoleBasedAccessTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Conductor")
         self.assertNotContains(response, "Cambiar rol")
+
+
+class PasswordResetTests(TestCase):
+    def setUp(self):
+        self.client = Client()
+        self.user = User.objects.create_user(
+            username="testuser",
+            email="testuser@example.com",
+            password="testpass123",
+            role="pasajero",
+        )
+        self.reset_url = reverse("users:password_reset")
+        self.done_url = reverse("users:password_reset_done")
+        self.complete_url = reverse("users:password_reset_complete")
+
+    def test_password_reset_valid_email(self):
+        response = self.client.post(self.reset_url, {"email": "testuser@example.com"})
+        self.assertRedirects(response, self.done_url)
+        self.assertEqual(len(mail.outbox), 1)
+        self.assertIn("testuser@example.com", mail.outbox[0].to)
+
+    def test_password_reset_invalid_email(self):
+        response = self.client.post(self.reset_url, {"email": "noexiste@example.com"})
+        self.assertRedirects(response, self.done_url)
+        self.assertEqual(len(mail.outbox), 0)
+
+    def test_password_reset_confirm_valid_token(self):
+        uid = urlsafe_base64_encode(force_bytes(self.user.pk))
+        token = default_token_generator.make_token(self.user)
+        validate_url = reverse("users:password_reset_confirm", kwargs={"uidb64": uid, "token": token})
+
+        response = self.client.get(validate_url)
+        self.assertEqual(response.status_code, 302)
+        set_password_url = response.url
+        response = self.client.get(set_password_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, "users/password_reset_confirm.html")
+        self.assertContains(response, "Establecer Nueva Contraseña")
+
+        response = self.client.post(set_password_url, {
+            "new_password1": "newtestpass456",
+            "new_password2": "newtestpass456",
+        })
+        self.assertRedirects(response, self.complete_url)
+
+        login_success = self.client.login(username="testuser", password="newtestpass456")
+        self.assertTrue(login_success)
+
+    def test_password_reset_confirm_invalid_token(self):
+        uid = urlsafe_base64_encode(force_bytes(self.user.pk))
+        invalid_url = reverse("users:password_reset_confirm", kwargs={"uidb64": uid, "token": "bad-token"})
+        response = self.client.get(invalid_url)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "inválido")

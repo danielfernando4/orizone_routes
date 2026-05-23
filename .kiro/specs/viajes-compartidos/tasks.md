@@ -55,7 +55,7 @@
   - `users/urls.py` con `app_name = "users"` y rutas: register, login, logout
   - Un usuario puede registrarse, iniciar sesion, cerrar sesion y ver solo el dashboard de su rol
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
-- [ ] 2.2 Password reset flow
+- [x] 2.2 Password reset flow
   - Integrar vistas built-in de Django: `PasswordResetView`, `PasswordResetDoneView`, `PasswordResetConfirmView`, `PasswordResetCompleteView`
   - Templates: `password_reset_form.html`, `password_reset_done.html`, `password_reset_confirm.html`, `password_reset_complete.html` (extienden `base.html`)
   - Rutas en `users/urls.py`: `/password-reset/`, `/password-reset/done/`, `/reset/<uidb64>/<token>/`, `/reset/complete/`
