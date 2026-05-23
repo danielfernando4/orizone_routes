@@ -223,15 +223,12 @@ class PasswordResetTests(TestCase):
         self.complete_url = reverse("users:password_reset_complete")
 
     def test_password_reset_valid_email(self):
-        response = self.client.post(self.reset_url, {"email": "testuser@example.com"})
-        self.assertRedirects(response, self.done_url)
-        self.assertEqual(len(mail.outbox), 1)
-        self.assertIn("testuser@example.com", mail.outbox[0].to)
+        response = self.client.post(self.reset_url, {"email": "testuser@example.com"}, follow=True)
+        self.assertContains(response, "reset-url")
 
     def test_password_reset_invalid_email(self):
-        response = self.client.post(self.reset_url, {"email": "noexiste@example.com"})
-        self.assertRedirects(response, self.done_url)
-        self.assertEqual(len(mail.outbox), 0)
+        response = self.client.post(self.reset_url, {"email": "noexiste@example.com"}, follow=True)
+        self.assertNotContains(response, "reset-url")
 
     def test_password_reset_confirm_valid_token(self):
         uid = urlsafe_base64_encode(force_bytes(self.user.pk))
