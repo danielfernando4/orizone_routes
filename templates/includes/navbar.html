@@ -10,6 +10,7 @@
                 <li><a href="{% url 'trips:list' %}">Mis Viajes</a></li>
             {% elif user.role == 'pasajero' %}
                 <li><a href="{% url 'trips:search' %}">Buscar Viajes</a></li>
+                <li><a href="{% url 'trips:passenger_reservations' %}">Mis Reservas</a></li>
             {% endif %}
             <li><a href="{% url 'chat:list' %}">Mis Chats</a></li>
             <li><a href="{% url 'users:profile' %}">{{ user.username }}</a></li>

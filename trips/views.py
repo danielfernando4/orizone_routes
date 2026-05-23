@@ -316,3 +316,15 @@ class ReservationSuccessView(LoginRequiredMixin, DetailView):
 
     def get_queryset(self):
         return Reservation.objects.filter(passenger=self.request.user)
+
+
+class PassengerReservationListView(LoginRequiredMixin, PasajeroRequiredMixin, ListView):
+    template_name = 'trips/passenger_reservations.html'
+    context_object_name = 'reservations'
+    paginate_by = ITEMS_PER_PAGE
+
+    def get_queryset(self):
+        return Reservation.objects.filter(
+            passenger=self.request.user,
+            payment_status='paid',
+        ).select_related('trip', 'trip__driver').order_by('-created_at')

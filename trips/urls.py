@@ -15,4 +15,5 @@ urlpatterns = [
     path("<int:pk>/reserve/", views.CreateReservationView.as_view(), name="reserve"),
     path("capture/", views.CaptureOrderView.as_view(), name="capture"),
     path("reservation/<int:pk>/success/", views.ReservationSuccessView.as_view(), name="reservation_success"),
+    path("my-reservations/", views.PassengerReservationListView.as_view(), name="passenger_reservations"),
 ]
