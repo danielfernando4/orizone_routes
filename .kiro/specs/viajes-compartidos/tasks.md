@@ -35,7 +35,7 @@
   - Crear migracion inicial: `makemigrations users && migrate`
   - La tabla `users_user` existe en BD con columna `role` y el admin de Django muestra usuarios con su rol
   - _Requirements: 1.7_
-- [ ] 1.3 Domain models
+- [x] 1.3 Domain models
   - `Vehicle` en `vehicles/models.py`: owner FK User, brand, model, capacity PositiveIntegerField (validar >=1)
   - `Trip` en `trips/models.py`: driver FK User, vehicle FK Vehicle (string ref), origin, destination, departure_datetime, price_per_seat Decimal, status CharField (active/cancelled/finished, default active). Propiedad `available_seats`: vehicle.capacity - reservations.filter(payment_status='paid').count()
   - `Reservation` en `trips/models.py`: passenger FK User, trip FK Trip, paypal_order_id CharField nullable, paypal_capture_id CharField nullable, payment_status CharField (pending/paid/refunded, default pending), created_at DateTimeField auto_now_add

@@ -1,1 +1,86 @@
+from django.conf import settings
 from django.db import models
+
+
+class Trip(models.Model):
+    STATUS_CHOICES = [
+        ('active', 'Activo'),
+        ('cancelled', 'Cancelado'),
+        ('finished', 'Finalizado'),
+    ]
+
+    driver = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='trips_as_driver',
+    )
+    vehicle = models.ForeignKey(
+        'vehicles.Vehicle',
+        on_delete=models.PROTECT,
+        related_name='trips',
+    )
+    origin = models.CharField(max_length=255)
+    destination = models.CharField(max_length=255)
+    departure_datetime = models.DateTimeField()
+    price_per_seat = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default='active',
+    )
+
+    class Meta:
+        verbose_name = "Viaje"
+        verbose_name_plural = "Viajes"
+        ordering = ['-departure_datetime']
+        indexes = [
+            models.Index(fields=['departure_datetime', 'status']),
+            models.Index(fields=['origin', 'destination']),
+        ]
+
+    def __str__(self):
+        return f"{self.origin} -> {self.destination} ({self.departure_datetime})"
+
+    @property
+    def available_seats(self):
+        paid_count = self.reservations.filter(payment_status='paid').count()
+        return self.vehicle.capacity - paid_count
+
+
+class Reservation(models.Model):
+    PAYMENT_STATUS_CHOICES = [
+        ('pending', 'Pendiente'),
+        ('paid', 'Pagado'),
+        ('refunded', 'Reembolsado'),
+    ]
+
+    passenger = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='reservations',
+    )
+    trip = models.ForeignKey(
+        Trip,
+        on_delete=models.CASCADE,
+        related_name='reservations',
+    )
+    paypal_order_id = models.CharField(max_length=255, blank=True, null=True)
+    paypal_capture_id = models.CharField(max_length=255, blank=True, null=True)
+    payment_status = models.CharField(
+        max_length=20,
+        choices=PAYMENT_STATUS_CHOICES,
+        default='pending',
+    )
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = "Reserva"
+        verbose_name_plural = "Reservas"
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['trip', 'payment_status']),
+            models.Index(fields=['paypal_order_id']),
+        ]
+
+    def __str__(self):
+        return f"{self.passenger} -> {self.trip}"
