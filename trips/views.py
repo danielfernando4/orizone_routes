@@ -250,27 +250,38 @@ class CreateReservationView(LoginRequiredMixin, View):
             messages.error(request, 'No puedes reservar tu propio viaje.')
             return redirect('trips:detail', pk=trip.pk)
 
+        try:
+            quantity = int(request.POST.get('quantity', 1))
+        except (ValueError, TypeError):
+            quantity = 1
+        if quantity < 1:
+            quantity = 1
+
         with transaction.atomic():
             trip = Trip.objects.select_for_update().get(pk=trip.pk)
-            if trip.available_seats <= 0:
-                messages.error(request, 'El viaje ya no tiene asientos disponibles.')
+            if trip.available_seats < quantity:
+                messages.error(
+                    request,
+                    f'No hay suficientes asientos. Solicitaste {quantity} pero solo hay {trip.available_seats} disponible(s).'
+                )
                 return redirect('trips:detail', pk=trip.pk)
 
             reservation = Reservation.objects.create(
                 passenger=request.user,
                 trip=trip,
+                quantity=quantity,
             )
             paypal = get_paypal_client()
-            return_url = request.build_absolute_uri(
-                reverse('trips:capture')
-            )
+            return_url = request.build_absolute_uri(reverse('trips:capture'))
             cancel_url = request.build_absolute_uri(
                 reverse('trips:detail', kwargs={'pk': trip.pk})
             )
 
+            total = trip.price_per_seat * quantity
+
             try:
                 order_id, approval_link = paypal.create_order(
-                    value=trip.price_per_seat,
+                    value=total,
                     return_url=return_url,
                     cancel_url=cancel_url,
                 )

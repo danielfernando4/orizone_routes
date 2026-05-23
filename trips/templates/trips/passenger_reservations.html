@@ -17,8 +17,8 @@
             <div class="trip-card-body">
                 <div class="trip-card-info">
                     <span class="trip-info-item">📅 {{ res.trip.departure_datetime|date:"d/m/Y H:i" }}</span>
-                    <span class="trip-info-item">⏱ {{ res.trip.duration_minutes }} min</span>
-                    <span class="trip-info-item">📍 {{ res.trip.distance_km }} km</span>
+                    <span class="trip-info-item">🎫 {{ res.quantity }} asiento(s)</span>
+                    <span class="trip-info-item">🏷 {{ res.reservation_code }}</span>
                 </div>
                 <div class="trip-card-meta">
                     <span class="trip-driver">Conductor: {{ res.trip.driver.get_full_name|default:res.trip.driver.username }}</span>

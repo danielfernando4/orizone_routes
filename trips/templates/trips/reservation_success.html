@@ -7,11 +7,13 @@
 
 <div class="reservation-detail">
     <h2>Detalles de la reserva</h2>
+    <p><strong>Código de reserva:</strong> <code>{{ reservation.reservation_code }}</code></p>
     <p><strong>Viaje:</strong> {{ reservation.trip.origin }} → {{ reservation.trip.destination }}</p>
     <p><strong>Fecha:</strong> {{ reservation.trip.departure_datetime|date:"d/m/Y H:i" }}</p>
-    <p><strong>Precio pagado:</strong> ${{ reservation.trip.price_per_seat }}</p>
+    <p><strong>Asientos reservados:</strong> {{ reservation.quantity }}</p>
+    <p><strong>Precio por asiento:</strong> ${{ reservation.trip.price_per_seat }}</p>
+    <p><strong>Total pagado:</strong> ${{ reservation.trip.price_per_seat|floatformat:2 }} × {{ reservation.quantity }}</p>
     <p><strong>Estado del pago:</strong> {{ reservation.get_payment_status_display }}</p>
-    <p><strong>Reserva #:</strong> {{ reservation.id }}</p>
 </div>
 
 <a href="{% url 'trips:search' %}" class="btn">Buscar más viajes</a>

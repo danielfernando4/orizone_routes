@@ -1,7 +1,13 @@
+import uuid
 from datetime import timedelta
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Sum
+
+
+def _generate_reservation_code():
+    return uuid.uuid4().hex[:8].upper()
 
 
 class Trip(models.Model):
@@ -60,7 +66,10 @@ class Trip(models.Model):
 
     @property
     def reserved_seats(self):
-        return self.reservations.filter(payment_status='paid').count()
+        total = self.reservations.filter(payment_status='paid').aggregate(
+            total=Sum('quantity')
+        )['total']
+        return total or 0
 
     @property
     def available_seats(self):
@@ -100,6 +109,16 @@ class Reservation(models.Model):
         choices=PAYMENT_STATUS_CHOICES,
         default='pending',
     )
+    quantity = models.PositiveIntegerField(
+        default=1,
+        help_text="Cantidad de asientos reservados en esta transacción"
+    )
+    reservation_code = models.CharField(
+        max_length=16,
+        unique=True,
+        null=True,
+        blank=True,
+    )
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -111,5 +130,10 @@ class Reservation(models.Model):
             models.Index(fields=['paypal_order_id']),
         ]
 
+    def save(self, *args, **kwargs):
+        if not self.reservation_code:
+            self.reservation_code = _generate_reservation_code()
+        super().save(*args, **kwargs)
+
     def __str__(self):
-        return f"{self.passenger} -> {self.trip}"
+        return f"{self.passenger} -> {self.trip} ({self.reservation_code})"
