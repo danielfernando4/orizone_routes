@@ -1,5 +1,30 @@
 {% extends 'base.html' %}
+
+{% block title %}Buscar Viajes — Viajes Compartidos{% endblock %}
+
 {% block content %}
 <h1>Buscar Viajes</h1>
-<p>Próximamente: búsqueda de viajes.</p>
+
+<form method="get">
+    {{ form.as_p }}
+    <button type="submit" class="btn">Buscar</button>
+</form>
+
+{% if trips %}
+<h2>Resultados ({{ trips|length }})</h2>
+<div class="trip-list">
+    {% for trip in trips %}
+    <div class="trip-card">
+        <h3>{{ trip.origin }} → {{ trip.destination }}</h3>
+        <p><strong>Fecha:</strong> {{ trip.departure_datetime|date:"d/m/Y H:i" }}</p>
+        <p><strong>Precio:</strong> ${{ trip.price_per_seat }}</p>
+        <p><strong>Asientos disponibles:</strong> {{ trip.available_seats }}/{{ trip.vehicle.capacity }}</p>
+        <p><strong>Conductor:</strong> {{ trip.driver.get_full_name|default:trip.driver.username }}</p>
+        <a href="{% url 'trips:detail' trip.pk %}" class="btn">Ver detalle</a>
+    </div>
+    {% endfor %}
+</div>
+{% elif request.GET %}
+<p>No se encontraron viajes con esos criterios.</p>
+{% endif %}
 {% endblock %}

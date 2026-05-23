@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+
+{% block title %}Reserva Confirmada — Viajes Compartidos{% endblock %}
+
+{% block content %}
+<h1>¡Reserva Confirmada!</h1>
+
+<div class="reservation-detail">
+    <h2>Detalles de la reserva</h2>
+    <p><strong>Viaje:</strong> {{ reservation.trip.origin }} → {{ reservation.trip.destination }}</p>
+    <p><strong>Fecha:</strong> {{ reservation.trip.departure_datetime|date:"d/m/Y H:i" }}</p>
+    <p><strong>Precio pagado:</strong> ${{ reservation.trip.price_per_seat }}</p>
+    <p><strong>Estado del pago:</strong> {{ reservation.get_payment_status_display }}</p>
+    <p><strong>Reserva #:</strong> {{ reservation.id }}</p>
+</div>
+
+<a href="{% url 'trips:search' %}" class="btn">Buscar más viajes</a>
+<a href="{% url 'trips:detail' reservation.trip.pk %}" class="btn">Ver viaje</a>
+{% endblock %}

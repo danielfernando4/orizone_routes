@@ -1,5 +1,37 @@
 {% extends 'base.html' %}
+
+{% block title %}Mis Vehículos — Viajes Compartidos{% endblock %}
+
 {% block content %}
 <h1>Mis Vehículos</h1>
-<p>Próximamente: gestión de vehículos.</p>
+
+<a href="{% url 'vehicles:create' %}" class="btn">Registrar nuevo vehículo</a>
+
+{% if vehicles %}
+<table>
+    <thead>
+        <tr>
+            <th>Marca</th>
+            <th>Modelo</th>
+            <th>Capacidad</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for vehicle in vehicles %}
+        <tr>
+            <td>{{ vehicle.brand }}</td>
+            <td>{{ vehicle.model }}</td>
+            <td>{{ vehicle.capacity }}</td>
+            <td>
+                <a href="{% url 'vehicles:edit' vehicle.pk %}">Editar</a>
+                <a href="{% url 'vehicles:delete' vehicle.pk %}">Eliminar</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No tienes vehículos registrados.</p>
+{% endif %}
 {% endblock %}

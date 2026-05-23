@@ -64,7 +64,7 @@
 
 - [ ] 3. (P) Vehicles: Complete CRUD
   - _Boundary: vehicles_
-- [ ] 3.1 Vehicle list and create
+- [x] 3.1 Vehicle list and create
   - `VehicleListView`: GET lista vehiculos del conductor autenticado (ListView con `get_queryset` filtrando por `owner=request.user`)
   - `VehicleCreateView`: GET/POST formulario (brand, model, capacity) con validacion `capacity >= 1`
   - `VehicleForm` con `clean_capacity` que lanza ValidationError si < 1
@@ -72,7 +72,7 @@
   - `vehicles/urls.py` con `app_name = "vehicles"` y rutas: list, create
   - Un conductor puede ver sus vehiculos y registrar uno nuevo con validacion de capacidad
   - _Requirements: 2.1, 2.2, 2.3_
-- [ ] 3.2 Vehicle edit and delete
+- [x] 3.2 Vehicle edit and delete
   - `VehicleUpdateView`: GET/POST formulario pre-llenado, solo el owner puede editar
   - `VehicleDeleteView`: GET confirmacion, POST elimina si no tiene viajes activos con reservas (validar con `trip_set.filter(status='active', reservation__payment_status='paid').exists()`)
   - `UserPassesTestMixin` en todas las vistas de vehicles: solo conductores (`role == 'conductor'`)
@@ -83,7 +83,7 @@
 
 - [ ] 4. Trips: Publishing, search and detail
   - _Boundary: trips_
-- [ ] 4.1 Trip CRUD for drivers
+- [x] 4.1 Trip CRUD for drivers
   - `TripCreateView`: GET/POST formulario (vehicle, origin, destination, departure_datetime, price_per_seat). Validar que el conductor tiene al menos un vehiculo; si no, redirigir a vehicles/create. Validar `departure_datetime > now`. `available_seats` se inicializa desde `vehicle.capacity`
   - `TripUpdateView`: solo permite editar viajes sin reservas pagadas (`reservation_set.filter(payment_status='paid').exists()` → error). Solo el driver puede editar
   - `TripDeleteView`: elimina viaje sin reservas. Con reservas → error
@@ -93,7 +93,7 @@
   - `trips/urls.py` con `app_name = "trips"` y rutas: create, list, edit, delete
   - Un conductor publica un viaje, lo ve en su lista con estado "activo", no puede editar si ya tiene reservas
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.9_
-- [ ] 4.2 Search and trip detail
+- [x] 4.2 Search and trip detail
   - `SearchView`: GET formulario con campos opcionales origin y destination (al menos uno requerido). Filtra viajes con `status='active'`, `departure_datetime > now`, y `available_seats > 0`. Coincidencia parcial (icontains) en origin/destination. Si no hay resultados, muestra mensaje
   - `TripDetailView`: GET muestra detalle completo (origen, destino, fecha, hora, precio, asientos disponibles, nombre conductor, marca/modelo vehiculo). Incluye boton "Reservar" (si hay asientos y no es el conductor) y boton "Chat"
   - Templates: `search.html` (formulario + resultados), `trip_detail.html`
@@ -103,7 +103,7 @@
 
 - [ ] 5. Payments: PayPal integration
   - _Boundary: trips_
-- [ ] 5.1 PayPalClient
+- [x] 5.1 PayPalClient
   - Crear `trips/paypal_client.py` con clase `PayPalClient(client_id, client_secret, sandbox=True)`
   - `_get_access_token()`: POST a `/v1/oauth2/token` con grant_type client_credentials, retorna token
   - `create_order(value, currency, return_url, cancel_url)`: POST a `/v2/checkout/orders` con intent CAPTURE, purchase_units con amount, application_context con return_url y cancel_url. Retorna (order_id, approval_link)
@@ -111,7 +111,7 @@
   - `refund_capture(capture_id)`: POST a `/v2/payments/captures/{id}/refund` con body vacio (reembolso total). Retorna (refund_id, status)
   - Manejar errores HTTP/excepciones con logging. Timeout de 30s con un reintento
   - _Requirements: 5.1, 5.2, 5.3, 3.7_
-- [ ] 5.2 Create order and capture views
+- [x] 5.2 Create order and capture views
   - `CreatePayPalOrderView`: POST recibe `trip_id`. Verifica con `select_for_update()` que haya asientos disponibles. Verifica que `request.user != trip.driver`. Crea Reservation (status=pending, paypal_order_id). Llama a `PayPalClient.create_order()` con return_url a `/trips/capture/` y cancel_url a `/trips/<id>/`. Redirige al approval_link de PayPal
   - `CapturePayPalOrderView`: GET recibe `?token=ORDER_ID`. Busca Reservation por paypal_order_id. Llama a `PayPalClient.capture_order()`. Si status COMPLETED: `payment_status = 'paid'`, guarda `paypal_capture_id`, `available_seats` se reduce (via count de reservations paid). Redirige a `ReservationSuccessView`
   - `ReservationSuccessView`: GET muestra confirmacion con detalles del viaje y reserva. Template: `reservation_success.html`
@@ -120,7 +120,7 @@
   - Un pasajero reserva un asiento → redirigido a PayPal → paga con cuenta sandbox → retorna → reserva confirmada con asientos disponibles reducidos
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
 
-- [ ] 6. Trip cancellation with refund
+- [x] 6. Trip cancellation with refund
   - `CancelTripView`: POST solo el conductor del viaje. Cambia `trip.status = 'cancelled'`. Itera sobre `reservation_set.filter(payment_status='paid')` y por cada una llama a `PayPalClient.refund_capture(reservation.paypal_capture_id)`. Cambia `payment_status = 'refunded'`. Muestra mensaje de notificacion a pasajeros en plataforma (Django messages)
   - Ruta: `/trips/<id>/cancel/`
   - Un conductor cancela un viaje con reservas pagadas; el viaje aparece como cancelado y las reservas como reembolsadas
@@ -129,13 +129,13 @@
 
 - [ ] 7. (P) Chat: Real-time WebSocket communication
   - _Boundary: chat_
-- [ ] 7.1 WebSocket consumer and routing
+- [x] 7.1 WebSocket consumer and routing
   - `ChatConsumer(WebsocketConsumer)` en `chat/consumers.py`: `connect()` verifica `self.scope["user"]` autenticado y que pertenece al ChatRoom. Si no, `close()`. `group_add` al room_group_name. `receive()` parsea JSON, crea Message en BD, `group_send` con type `chat.message`. `chat_message()` envia JSON al WebSocket con message y sender
   - `chat/routing.py`: `websocket_urlpatterns` con ruta `ws/chat/<room_id>/`
   - Conectar `chat.routing.websocket_urlpatterns` en `config/asgi.py` dentro del `URLRouter`
   - Probar: conexion WebSocket autenticada → enviar mensaje → se persiste en BD y se recibe en tiempo real
   - _Requirements: 6.3, 6.4, 6.7_
-- [ ] 7.2 Chat room views and templates
+- [x] 7.2 Chat room views and templates
   - `ChatListView`: GET lista ChatRooms del usuario autenticado (donde es passenger o driver), con info del viaje asociado
   - `ChatRoomView`: GET recibe `trip_id`, `get_or_create` ChatRoom (trip, passenger=request.user, driver=trip.driver). Carga historial de mensajes (`message_set.order_by('sent_at')`). Template incluye WebSocket client vanilla JS (`chat.js`)
   - `chat.js`: conecta al WebSocket `ws://host/ws/chat/<room_id>/`, envia mensajes con `send()`, renderiza mensajes entrantes en el DOM con nombre del remitente y hora
@@ -144,7 +144,7 @@
   - Un pasajero inicia chat desde el detalle del viaje → se crea sala → envia mensaje → conductor lo recibe en tiempo real. Historial persiste al recargar
   - _Requirements: 6.1, 6.2, 6.5, 6.6_
 
-- [ ] 8. Navigation and layout
+- [x] 8. Navigation and layout
   - `templates/base.html`: layout HTML5 completo con bloques `title`, `styles`, `content`, `scripts`. CDN o static link para CSS base
   - `templates/includes/navbar.html`: navbar con links condicionales segun `user.role` (conductor: Mis Vehiculos, Mis Viajes; pasajero: Buscar Viajes; ambos: Mis Chats, Perfil, Logout). Muestra nombre de usuario autenticado
   - `templates/home.html`: dashboard post-login. Conductor ve resumen de sus viajes activos + link a publicar. Pasajero ve formulario de busqueda rapida
@@ -155,7 +155,7 @@
   - _Depends: 2, 3, 4, 7_
 
 - [ ] 9. Testing
-- [ ] 9.1 Unit tests
+- [x] 9.1 Unit tests
   - `test_user_creation_with_role`: User con role conductor y pasajero se crean correctamente
   - `test_vehicle_capacity_validation`: capacity < 1 lanza ValidationError
   - `test_available_seats_calculation`: propiedad calcula correctamente descontando reservas pagadas
@@ -164,7 +164,7 @@
   - `test_chat_room_creation`: ChatRoom se crea con trip, passenger y driver correctos
   - Todos los tests pasan con `python manage.py test`
   - _Requirements: 1.1, 1.8-1.10, 2.3, 5.5, 6.2_
-- [ ] 9.2 Integration tests
+- [x] 9.2 Integration tests
   - `test_register_and_login_flow`: registro con rol → login → acceso a vistas segun rol → pasajero bloqueado de vehicles
   - `test_trip_search_filters`: crear viajes con diferentes criterios → buscar por origen, destino, ambos → verificar exclusion de viajes pasados y llenos
   - `test_paypal_create_order`: crear reserva → verificar paypal_order_id generado → verificar redirect a PayPal sandbox
@@ -173,7 +173,7 @@
   - `test_chat_message_persistence`: enviar mensaje via WebSocket → verificar persistencia en BD → verificar historial al reconectar
   - Todos los tests pasan con `python manage.py test`
   - _Requirements: 1.1-1.7, 2.7, 3.6-3.9, 4.1-4.6, 5.2, 5.4, 6.4_
-- [ ] 9.3 E2E tests
+- [x] 9.3 E2E tests
   - `test_passenger_search_and_reserve`: login pasajero → buscar viaje → ver detalle → reservar → redirigido a PayPal → confirmacion
   - `test_driver_publish_trip_flow`: login conductor → registrar vehiculo → publicar viaje → ver en mis viajes
   - `test_chat_websocket_flow`: pasajero inicia chat → envia mensaje → conductor lo recibe en tiempo real → historial persiste

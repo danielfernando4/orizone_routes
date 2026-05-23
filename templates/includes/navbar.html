@@ -1,20 +1,27 @@
-<nav>
-    <a href="{% url 'home' %}">Inicio</a>
-
-    {% if user.is_authenticated %}
-        {% if user.role == 'conductor' %}
-            <a href="{% url 'vehicles:list' %}">Mis Vehículos</a>
-            <a href="{% url 'trips:list' %}">Mis Viajes</a>
-        {% elif user.role == 'pasajero' %}
-            <a href="{% url 'trips:search' %}">Buscar Viajes</a>
+{% load static %}
+<nav class="navbar">
+    <div class="nav-brand">
+        <a href="{% url 'home' %}">Viajes Compartidos</a>
+    </div>
+    <ul class="nav-links">
+        {% if user.is_authenticated %}
+            {% if user.role == 'conductor' %}
+                <li><a href="{% url 'vehicles:list' %}">Mis Vehículos</a></li>
+                <li><a href="{% url 'trips:list' %}">Mis Viajes</a></li>
+            {% elif user.role == 'pasajero' %}
+                <li><a href="{% url 'trips:search' %}">Buscar Viajes</a></li>
+            {% endif %}
+            <li><a href="{% url 'chat:list' %}">Mis Chats</a></li>
+            <li><a href="{% url 'users:profile' %}">{{ user.username }}</a></li>
+            <li>
+                <form method="post" action="{% url 'users:logout' %}" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-logout">Cerrar sesión</button>
+                </form>
+            </li>
+        {% else %}
+            <li><a href="{% url 'users:login' %}">Iniciar Sesión</a></li>
+            <li><a href="{% url 'users:register' %}">Registrarse</a></li>
         {% endif %}
-        <a href="{% url 'users:profile' %}">Mi Perfil</a>
-        <form method="post" action="{% url 'users:logout' %}" style="display:inline;">
-            {% csrf_token %}
-            <button type="submit" class="nav-link">Cerrar Sesión</button>
-        </form>
-    {% else %}
-        <a href="{% url 'users:login' %}">Iniciar Sesión</a>
-        <a href="{% url 'users:register' %}">Registrarse</a>
-    {% endif %}
+    </ul>
 </nav>

@@ -1,5 +1,46 @@
 {% extends 'base.html' %}
+
+{% block title %}Mis Viajes — Viajes Compartidos{% endblock %}
+
 {% block content %}
 <h1>Mis Viajes</h1>
-<p>Próximamente: gestión de viajes.</p>
+
+<a href="{% url 'trips:create' %}" class="btn">Publicar nuevo viaje</a>
+
+{% if trips %}
+<table>
+    <thead>
+        <tr>
+            <th>Origen</th>
+            <th>Destino</th>
+            <th>Fecha</th>
+            <th>Precio</th>
+            <th>Asientos</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for trip in trips %}
+        <tr>
+            <td>{{ trip.origin }}</td>
+            <td>{{ trip.destination }}</td>
+            <td>{{ trip.departure_datetime|date:"d/m/Y H:i" }}</td>
+            <td>${{ trip.price_per_seat }}</td>
+            <td>{{ trip.available_seats }}/{{ trip.vehicle.capacity }}</td>
+            <td>{{ trip.get_status_display }}</td>
+            <td>
+                <a href="{% url 'trips:detail' trip.pk %}">Ver</a>
+                {% if trip.status == 'active' %}
+                    <a href="{% url 'trips:edit' trip.pk %}">Editar</a>
+                    <a href="{% url 'trips:cancel' trip.pk %}">Cancelar</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No has publicado viajes aún.</p>
+{% endif %}
 {% endblock %}
