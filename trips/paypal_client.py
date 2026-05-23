@@ -74,8 +74,12 @@ class PayPalClient:
             order_id = data["id"]
             approval_link = None
             for link in data.get("links", []):
-                if link.get("rel") == "payer-action":
+                if link.get("rel") in ("approve", "payer-action"):
                     approval_link = link["href"]
+                    break
+
+            if not approval_link:
+                approval_link = f"https://www.sandbox.paypal.com/checkoutnow?token={order_id}"
 
             return order_id, approval_link
         except requests.RequestException as e:
