@@ -1,7 +1,10 @@
 {% load static %}
 <nav class="navbar">
     <div class="nav-brand">
-        <a href="{% url 'home' %}">Viajes Compartidos</a>
+        <a href="{% url 'home' %}">
+            <img src="{% static 'img/logo_transporte.png' %}" alt="Orizon Routes" class="nav-logo">
+            Orizon Routes
+        </a>
     </div>
     <ul class="nav-links">
         {% if user.is_authenticated %}
