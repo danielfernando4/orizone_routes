@@ -1,6 +1,6 @@
 """
 Management command to seed test data for the Viajes Compartidos application.
-Creates 5 passengers, 5 conductors (with vehicles and trips).
+Creates 5 passengers, 5 conductors (with vehicles and trips with OSRM-calculated routes).
 
 Usage:
     python manage.py seed_data
@@ -14,6 +14,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 
 from trips.models import Trip
+from trips.osrm_client import get_route_info
 from vehicles.models import Vehicle
 
 User = get_user_model()
@@ -142,6 +143,8 @@ class Command(BaseCommand):
                     driver=user, origin=route["origin"],
                     destination=route["destination"],
                 ).exists():
+                    self.stdout.write(f"  Calculando rutas para {user.get_full_name()}...")
+                    distance, duration = get_route_info(route["origin"], route["destination"])
                     Trip.objects.create(
                         driver=user,
                         vehicle=vehicle,
@@ -149,6 +152,8 @@ class Command(BaseCommand):
                         destination=route["destination"],
                         departure_datetime=departure,
                         price_per_seat=route["price"],
+                        distance_km=distance or 0,
+                        duration_minutes=duration or 0,
                         status="active",
                     )
                     trip_count += 1

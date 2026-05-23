@@ -1,15 +1,20 @@
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
 from django.db import transaction
-from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.utils import timezone
-from django.views.generic import ListView, CreateView, UpdateView, DeleteView, DetailView, FormView, TemplateView, View
+from django.views.generic import (
+    ListView, CreateView, UpdateView, DeleteView,
+    DetailView, FormView, View,
+)
 
 from .forms import TripForm, SearchForm
 from .models import Trip, Reservation
 from .paypal_client import get_paypal_client
+
+ITEMS_PER_PAGE = 9
 
 
 class ConductorRequiredMixin(UserPassesTestMixin):
@@ -26,9 +31,25 @@ class TripListView(LoginRequiredMixin, ConductorRequiredMixin, ListView):
     model = Trip
     template_name = 'trips/trip_list.html'
     context_object_name = 'trips'
+    paginate_by = ITEMS_PER_PAGE
 
     def get_queryset(self):
-        return Trip.objects.filter(driver=self.request.user)
+        qs = Trip.objects.filter(driver=self.request.user)
+        tab = self.request.GET.get('tab', 'active')
+        if tab == 'past':
+            qs = qs.filter(
+                departure_datetime__lte=timezone.now()
+            ).exclude(status='cancelled')
+        elif tab == 'cancelled':
+            qs = qs.filter(status='cancelled')
+        else:
+            qs = qs.filter(status='active')
+        return qs
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['tab'] = self.request.GET.get('tab', 'active')
+        return context
 
 
 class TripCreateView(LoginRequiredMixin, ConductorRequiredMixin, CreateView):
@@ -50,6 +71,8 @@ class TripCreateView(LoginRequiredMixin, ConductorRequiredMixin, CreateView):
 
     def form_valid(self, form):
         form.instance.driver = self.request.user
+        form.instance.distance_km = form.cleaned_data.get('_distance_km', 0)
+        form.instance.duration_minutes = form.cleaned_data.get('_duration_minutes', 0)
         messages.success(self.request, 'Viaje publicado exitosamente.')
         return super().form_valid(form)
 
@@ -61,7 +84,8 @@ class TripUpdateView(LoginRequiredMixin, ConductorRequiredMixin, UpdateView):
     success_url = reverse_lazy('trips:list')
 
     def get_queryset(self):
-        return Trip.objects.filter(driver=self.request.user)
+        qs = Trip.objects.filter(driver=self.request.user)
+        return qs
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -70,12 +94,14 @@ class TripUpdateView(LoginRequiredMixin, ConductorRequiredMixin, UpdateView):
 
     def get(self, request, *args, **kwargs):
         trip = self.get_object()
-        if trip.reservations.filter(payment_status='paid').exists():
+        if trip.reserved_seats > 0:
             messages.error(request, 'No se puede editar: el viaje ya tiene reservas confirmadas.')
             return redirect('trips:list')
         return super().get(request, *args, **kwargs)
 
     def form_valid(self, form):
+        form.instance.distance_km = form.cleaned_data.get('_distance_km', 0)
+        form.instance.duration_minutes = form.cleaned_data.get('_duration_minutes', 0)
         messages.success(self.request, 'Viaje actualizado exitosamente.')
         return super().form_valid(form)
 
@@ -90,7 +116,7 @@ class TripDeleteView(LoginRequiredMixin, ConductorRequiredMixin, DeleteView):
 
     def form_valid(self, form):
         trip = self.get_object()
-        if trip.reservations.filter(payment_status='paid').exists():
+        if trip.reserved_seats > 0:
             messages.error(self.request, 'No se puede eliminar: el viaje tiene reservas confirmadas.')
             return redirect('trips:list')
         messages.success(self.request, 'Viaje eliminado.')
@@ -110,34 +136,57 @@ class SearchView(LoginRequiredMixin, PasajeroRequiredMixin, FormView):
     def form_valid(self, form):
         origin = form.cleaned_data.get('origin', '')
         destination = form.cleaned_data.get('destination', '')
+        ordering = form.cleaned_data.get('ordering', '-departure_datetime')
+        page = self.request.GET.get('page', 1)
 
-        trips = Trip.objects.filter(status='active', departure_datetime__gt=timezone.now())
+        trips = Trip.objects.filter(
+            status='active',
+            departure_datetime__gt=timezone.now(),
+        )
 
         if origin:
-            trips = trips.filter(origin__icontains=origin)
+            trips = trips.filter(origin=origin)
         if destination:
-            trips = trips.filter(destination__icontains=destination)
+            trips = trips.filter(destination=destination)
 
         trips = [t for t in trips if t.available_seats > 0]
+        trips.sort(key=lambda t: self._sort_key(t, ordering),
+                   reverse=ordering.startswith('-'))
 
-        context = self.get_context_data(form=form, trips=trips)
+        paginator = Paginator(trips, ITEMS_PER_PAGE)
+        try:
+            page_obj = paginator.page(page)
+        except (PageNotAnInteger, EmptyPage):
+            page_obj = paginator.page(1)
+
+        context = self.get_context_data(
+            form=form,
+            trips=page_obj,
+            page_obj=page_obj,
+            origin_filter=origin,
+            destination_filter=destination,
+            current_ordering=ordering,
+            total_results=len(trips),
+        )
         return self.render_to_response(context)
+
+    @staticmethod
+    def _sort_key(trip, ordering):
+        if ordering == 'price_per_seat':
+            return float(trip.price_per_seat) if trip.price_per_seat else 0
+        elif ordering == '-price_per_seat':
+            return float(trip.price_per_seat) if trip.price_per_seat else 0
+        elif ordering == 'distance_km':
+            return float(trip.distance_km) if trip.distance_km else 0
+        elif ordering == 'departure_datetime':
+            return trip.departure_datetime
+        return trip.departure_datetime
 
 
 class TripDetailView(LoginRequiredMixin, DetailView):
     model = Trip
     template_name = 'trips/trip_detail.html'
     context_object_name = 'trip'
-
-    def get_queryset(self):
-        return Trip.objects.filter(status='active', departure_datetime__gt=timezone.now())
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        context['user_has_chat'] = self.request.user.chat_rooms_as_passenger.filter(
-            trip=self.object
-        ).exists() if self.request.user.role == 'pasajero' else False
-        return context
 
 
 class CancelTripView(LoginRequiredMixin, ConductorRequiredMixin, DetailView):

@@ -5,42 +5,61 @@
 {% block content %}
 <h1>Mis Viajes</h1>
 
-<a href="{% url 'trips:create' %}" class="btn">Publicar nuevo viaje</a>
+<a href="{% url 'trips:create' %}" class="btn btn-primary mb-2">Publicar nuevo viaje</a>
+
+<div class="tab-bar mb-2">
+    <a href="?tab=active" class="tab {% if tab == 'active' %}active{% endif %}">Activos</a>
+    <a href="?tab=past" class="tab {% if tab == 'past' %}active{% endif %}">Pasados</a>
+    <a href="?tab=cancelled" class="tab {% if tab == 'cancelled' %}active{% endif %}">Cancelados</a>
+</div>
 
 {% if trips %}
-<table>
-    <thead>
-        <tr>
-            <th>Origen</th>
-            <th>Destino</th>
-            <th>Fecha</th>
-            <th>Precio</th>
-            <th>Asientos</th>
-            <th>Estado</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        {% for trip in trips %}
-        <tr>
-            <td>{{ trip.origin }}</td>
-            <td>{{ trip.destination }}</td>
-            <td>{{ trip.departure_datetime|date:"d/m/Y H:i" }}</td>
-            <td>${{ trip.price_per_seat }}</td>
-            <td>{{ trip.available_seats }}/{{ trip.vehicle.capacity }}</td>
-            <td>{{ trip.get_status_display }}</td>
-            <td>
-                <a href="{% url 'trips:detail' trip.pk %}">Ver</a>
-                {% if trip.status == 'active' %}
-                    <a href="{% url 'trips:edit' trip.pk %}">Editar</a>
-                    <a href="{% url 'trips:cancel' trip.pk %}">Cancelar</a>
-                {% endif %}
-            </td>
-        </tr>
-        {% endfor %}
-    </tbody>
-</table>
+<div class="trip-grid">
+    {% for trip in trips %}
+    <a href="{% url 'trips:detail' trip.pk %}" class="trip-card-link">
+        <div class="trip-card-item">
+            <div class="trip-card-header">
+                <span class="trip-route">{{ trip.origin }} → {{ trip.destination }}</span>
+                <span class="trip-price">${{ trip.price_per_seat }}</span>
+            </div>
+            <div class="trip-card-body">
+                <div class="trip-card-info">
+                    <span class="trip-info-item">
+                        📅 {{ trip.departure_datetime|date:"d/m/Y H:i" }}
+                    </span>
+                    <span class="trip-info-item">
+                        ⏱ {{ trip.duration_minutes }} min · 📍 {{ trip.distance_km }} km
+                    </span>
+                </div>
+                <div class="trip-card-meta">
+                    <span class="trip-seats">{{ trip.reserved_seats }}/{{ trip.vehicle.capacity }} asientos · {{ trip.get_status_display }}</span>
+                </div>
+            </div>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Paginación">
+    {% if page_obj.has_previous %}
+        <a href="?tab={{ tab }}&page={{ page_obj.previous_page_number }}" class="page-link">&laquo; Anterior</a>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+        {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+            <a href="?tab={{ tab }}&page={{ num }}"
+               class="page-link {% if num == page_obj.number %}active{% endif %}">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+        <a href="?tab={{ tab }}&page={{ page_obj.next_page_number }}" class="page-link">Siguiente &raquo;</a>
+    {% endif %}
+</nav>
+{% endif %}
+
 {% else %}
-<p>No has publicado viajes aún.</p>
+<p class="empty-state">No tienes viajes en esta sección.</p>
 {% endif %}
 {% endblock %}

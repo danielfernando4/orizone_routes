@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.db import models
 
@@ -23,6 +25,14 @@ class Trip(models.Model):
     destination = models.CharField(max_length=255)
     departure_datetime = models.DateTimeField()
     price_per_seat = models.DecimalField(max_digits=10, decimal_places=2)
+    distance_km = models.DecimalField(
+        max_digits=8, decimal_places=1, default=0,
+        help_text="Distancia de la ruta en kilómetros (calculado por OSRM)"
+    )
+    duration_minutes = models.PositiveIntegerField(
+        default=0,
+        help_text="Duración estimada del viaje en minutos (calculado por OSRM)"
+    )
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,
@@ -36,15 +46,34 @@ class Trip(models.Model):
         indexes = [
             models.Index(fields=['departure_datetime', 'status']),
             models.Index(fields=['origin', 'destination']),
+            models.Index(fields=['price_per_seat']),
         ]
 
     def __str__(self):
         return f"{self.origin} -> {self.destination} ({self.departure_datetime})"
 
     @property
+    def end_datetime(self):
+        if self.duration_minutes:
+            return self.departure_datetime + timedelta(minutes=self.duration_minutes)
+        return self.departure_datetime
+
+    @property
+    def reserved_seats(self):
+        return self.reservations.filter(payment_status='paid').count()
+
+    @property
     def available_seats(self):
-        paid_count = self.reservations.filter(payment_status='paid').count()
-        return self.vehicle.capacity - paid_count
+        return self.vehicle.capacity - self.reserved_seats
+
+    @property
+    def is_full(self):
+        return self.available_seats <= 0
+
+    @property
+    def has_departed(self):
+        from django.utils import timezone
+        return self.departure_datetime <= timezone.now()
 
 
 class Reservation(models.Model):

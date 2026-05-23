@@ -5,26 +5,83 @@
 {% block content %}
 <h1>Buscar Viajes</h1>
 
-<form method="get">
-    {{ form.as_p }}
-    <button type="submit" class="btn">Buscar</button>
+<form method="get" class="search-form">
+    <div class="search-fields">
+        <div class="search-field">
+            <label for="id_origin">Origen</label>
+            {{ form.origin }}
+        </div>
+        <div class="search-field">
+            <label for="id_destination">Destino</label>
+            {{ form.destination }}
+        </div>
+        <div class="search-field">
+            <label for="id_ordering">Ordenar</label>
+            {{ form.ordering }}
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-2">Buscar</button>
 </form>
 
 {% if trips %}
-<h2>Resultados ({{ trips|length }})</h2>
-<div class="trip-list">
+<p class="results-info mt-2">
+    {{ total_results }} viaje(s) encontrado(s)
+    {% if origin_filter %}desde <strong>{{ origin_filter }}</strong>{% endif %}
+    {% if destination_filter %}hacia <strong>{{ destination_filter }}</strong>{% endif %}
+</p>
+
+<div class="trip-grid">
     {% for trip in trips %}
-    <div class="trip-card">
-        <h3>{{ trip.origin }} → {{ trip.destination }}</h3>
-        <p><strong>Fecha:</strong> {{ trip.departure_datetime|date:"d/m/Y H:i" }}</p>
-        <p><strong>Precio:</strong> ${{ trip.price_per_seat }}</p>
-        <p><strong>Asientos disponibles:</strong> {{ trip.available_seats }}/{{ trip.vehicle.capacity }}</p>
-        <p><strong>Conductor:</strong> {{ trip.driver.get_full_name|default:trip.driver.username }}</p>
-        <a href="{% url 'trips:detail' trip.pk %}" class="btn">Ver detalle</a>
-    </div>
+    <a href="{% url 'trips:detail' trip.pk %}" class="trip-card-link">
+        <div class="trip-card-item">
+            <div class="trip-card-header">
+                <span class="trip-route">{{ trip.origin }} → {{ trip.destination }}</span>
+                <span class="trip-price">${{ trip.price_per_seat }}</span>
+            </div>
+            <div class="trip-card-body">
+                <div class="trip-card-info">
+                    <span class="trip-info-item">
+                        <span class="icon">📅</span> {{ trip.departure_datetime|date:"d/m/Y H:i" }}
+                    </span>
+                    <span class="trip-info-item">
+                        <span class="icon">⏱</span> {{ trip.duration_minutes }} min
+                    </span>
+                    <span class="trip-info-item">
+                        <span class="icon">📍</span> {{ trip.distance_km }} km
+                    </span>
+                </div>
+                <div class="trip-card-meta">
+                    <span class="trip-seats">{{ trip.available_seats }} de {{ trip.vehicle.capacity }} asientos libres</span>
+                    <span class="trip-driver">por {{ trip.driver.get_full_name|default:trip.driver.username }}</span>
+                </div>
+            </div>
+        </div>
+    </a>
     {% endfor %}
 </div>
+
+{% if page_obj.has_other_pages %}
+<nav class="pagination" aria-label="Paginación">
+    {% if page_obj.has_previous %}
+        <a href="?{{ request.GET.urlencode }}&page={{ page_obj.previous_page_number }}" class="page-link">&laquo; Anterior</a>
+    {% endif %}
+
+    {% for num in page_obj.paginator.page_range %}
+        {% if num >= page_obj.number|add:-2 and num <= page_obj.number|add:2 %}
+            <a href="?{{ request.GET.urlencode }}&page={{ num }}"
+               class="page-link {% if num == page_obj.number %}active{% endif %}">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if page_obj.has_next %}
+        <a href="?{{ request.GET.urlencode }}&page={{ page_obj.next_page_number }}" class="page-link">Siguiente &raquo;</a>
+    {% endif %}
+</nav>
+{% endif %}
+
 {% elif request.GET %}
-<p>No se encontraron viajes con esos criterios.</p>
+<p class="empty-state">No se encontraron viajes con esos criterios.</p>
+{% else %}
+<p class="empty-state">Usa los filtros para buscar viajes disponibles.</p>
 {% endif %}
 {% endblock %}

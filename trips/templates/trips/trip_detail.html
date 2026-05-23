@@ -5,12 +5,50 @@
 {% block content %}
 <h1>{{ trip.origin }} → {{ trip.destination }}</h1>
 
-<div class="trip-detail">
-    <p><strong>Conductor:</strong> {{ trip.driver.get_full_name|default:trip.driver.username }}</p>
-    <p><strong>Vehículo:</strong> {{ trip.vehicle.brand }} {{ trip.vehicle.model }}</p>
-    <p><strong>Fecha y hora:</strong> {{ trip.departure_datetime|date:"d/m/Y H:i" }}</p>
-    <p><strong>Precio por asiento:</strong> ${{ trip.price_per_seat }}</p>
-    <p><strong>Asientos disponibles:</strong> {{ trip.available_seats }}/{{ trip.vehicle.capacity }}</p>
+<div class="trip-detail-card">
+    <div class="detail-row">
+        <div class="detail-item">
+            <span class="detail-label">Conductor</span>
+            <span class="detail-value">{{ trip.driver.get_full_name|default:trip.driver.username }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Vehículo</span>
+            <span class="detail-value">{{ trip.vehicle.brand }} {{ trip.vehicle.model }}</span>
+        </div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-item">
+            <span class="detail-label">Salida</span>
+            <span class="detail-value">{{ trip.departure_datetime|date:"d/m/Y H:i" }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Llegada estimada</span>
+            <span class="detail-value">{{ trip.end_datetime|date:"d/m/Y H:i" }}</span>
+        </div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-item">
+            <span class="detail-label">Distancia</span>
+            <span class="detail-value">{{ trip.distance_km }} km</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Duración</span>
+            <span class="detail-value">{{ trip.duration_minutes }} min</span>
+        </div>
+    </div>
+    <div class="detail-row">
+        <div class="detail-item">
+            <span class="detail-label">Precio por asiento</span>
+            <span class="detail-value price">${{ trip.price_per_seat }}</span>
+        </div>
+        <div class="detail-item">
+            <span class="detail-label">Asientos</span>
+            <span class="detail-value">
+                {{ trip.reserved_seats }}/{{ trip.vehicle.capacity }}
+                <small>({{ trip.available_seats }} disponibles)</small>
+            </span>
+        </div>
+    </div>
 </div>
 
 <div class="actions">
@@ -20,11 +58,14 @@
         {% else %}
             <p class="warning">Viaje lleno.</p>
         {% endif %}
-        <a href="{% url 'chat:start' trip.pk %}" class="btn">Chatear con el conductor</a>
+        <a href="{% url 'chat:start' trip.pk %}" class="btn btn-secondary">Chatear con el conductor</a>
     {% elif user == trip.driver %}
-        <a href="{% url 'trips:edit' trip.pk %}" class="btn">Editar</a>
+        {% if trip.status == 'active' and trip.reserved_seats == 0 %}
+            <a href="{% url 'trips:edit' trip.pk %}" class="btn btn-secondary">Editar</a>
+        {% endif %}
         <a href="{% url 'trips:cancel' trip.pk %}" class="btn btn-danger">Cancelar viaje</a>
     {% endif %}
-    <a href="{% url 'trips:search' %}" class="btn">Volver a búsqueda</a>
 </div>
+
+<a href="{% if user.role == 'pasajero' %}{% url 'trips:search' %}{% else %}{% url 'trips:list' %}{% endif %}" class="btn btn-secondary mt-2">Volver</a>
 {% endblock %}
