@@ -1,3 +1,9 @@
-from django.shortcuts import render
+from django.views.generic import TemplateView
 
-# Create your views here.
+
+class TripListView(TemplateView):
+    template_name = "trips/trip_list.html"
+
+
+class SearchView(TemplateView):
+    template_name = "trips/search.html"

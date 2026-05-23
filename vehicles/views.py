@@ -1,3 +1,5 @@
-from django.shortcuts import render
+from django.views.generic import TemplateView
 
-# Create your views here.
+
+class VehicleListView(TemplateView):
+    template_name = "vehicles/vehicle_list.html"

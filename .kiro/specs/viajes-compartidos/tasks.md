@@ -47,7 +47,7 @@
 
 - [ ] 2. (P) Users: Authentication and authorization
   - _Boundary: users_
-- [ ] 2.1 Register, login and logout
+- [x] 2.1 Register, login and logout
   - `RegisterView`: GET muestra formulario (username, email, password, password2, role), POST valida email unico, crea User con role, redirige a dashboard segun rol
   - `LoginView`: usa `LoginView` de Django con template personalizado. Autentica con username/email y password
   - `LogoutView`: usa `LogoutView` de Django, redirige a login

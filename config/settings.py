@@ -99,6 +99,9 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
+LOGIN_URL = "users:login"
+LOGOUT_REDIRECT_URL = "users:login"
+
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 
 PAYPAL_CLIENT_ID = os.environ.get('PAYPAL_CLIENT_ID', 'sandbox-client-id')
