@@ -133,25 +133,43 @@ class SearchView(LoginRequiredMixin, PasajeroRequiredMixin, FormView):
             kwargs['data'] = self.request.GET
         return kwargs
 
-    def form_valid(self, form):
-        origin = form.cleaned_data.get('origin', '')
-        destination = form.cleaned_data.get('destination', '')
-        ordering = form.cleaned_data.get('ordering', '-departure_datetime')
-        page = self.request.GET.get('page', 1)
+    def get(self, request, *args, **kwargs):
+        form = self.get_form()
 
-        trips = Trip.objects.filter(
+        origin = ''
+        destination = ''
+        ordering = '-departure_datetime'
+        has_filters = False
+
+        if form.is_valid():
+            origin = form.cleaned_data.get('origin', '')
+            destination = form.cleaned_data.get('destination', '')
+            ordering = form.cleaned_data.get('ordering', '-departure_datetime')
+            if origin or destination:
+                has_filters = True
+
+        page = request.GET.get('page', 1)
+
+        trips_qs = Trip.objects.select_related(
+            'driver', 'vehicle'
+        ).prefetch_related('reservations').filter(
             status='active',
             departure_datetime__gt=timezone.now(),
         )
 
         if origin:
-            trips = trips.filter(origin=origin)
+            trips_qs = trips_qs.filter(origin=origin)
         if destination:
-            trips = trips.filter(destination=destination)
+            trips_qs = trips_qs.filter(destination=destination)
 
-        trips = [t for t in trips if t.available_seats > 0]
-        trips.sort(key=lambda t: self._sort_key(t, ordering),
-                   reverse=ordering.startswith('-'))
+        trips = [t for t in trips_qs if t.available_seats > 0]
+
+        sort_reverse = ordering.startswith('-')
+        sort_field = ordering.lstrip('-')
+        trips.sort(
+            key=lambda t: self._sort_key(t, sort_field),
+            reverse=sort_reverse,
+        )
 
         paginator = Paginator(trips, ITEMS_PER_PAGE)
         try:
@@ -167,19 +185,16 @@ class SearchView(LoginRequiredMixin, PasajeroRequiredMixin, FormView):
             destination_filter=destination,
             current_ordering=ordering,
             total_results=len(trips),
+            has_filters=has_filters,
         )
         return self.render_to_response(context)
 
     @staticmethod
-    def _sort_key(trip, ordering):
-        if ordering == 'price_per_seat':
+    def _sort_key(trip, field):
+        if field == 'price_per_seat':
             return float(trip.price_per_seat) if trip.price_per_seat else 0
-        elif ordering == '-price_per_seat':
-            return float(trip.price_per_seat) if trip.price_per_seat else 0
-        elif ordering == 'distance_km':
+        elif field == 'distance_km':
             return float(trip.distance_km) if trip.distance_km else 0
-        elif ordering == 'departure_datetime':
-            return trip.departure_datetime
         return trip.departure_datetime
 
 

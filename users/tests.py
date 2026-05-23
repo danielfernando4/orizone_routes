@@ -47,7 +47,7 @@ class RegisterViewTests(TestCase):
         self.assertEqual(User.objects.count(), 1)
         user = User.objects.first()
         self.assertEqual(user.role, "pasajero")
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("trips:search"))
         self.assertTrue(response.wsgi_request.user.is_authenticated)
 
     def test_duplicate_email_shows_error(self):
@@ -116,7 +116,7 @@ class LoginViewTests(TestCase):
     def test_post_login_valid_credentials(self):
         data = {"username": "testuser", "password": "testpass123"}
         response = self.client.post(self.login_url, data)
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("trips:search"))
 
     def test_post_login_invalid_credentials(self):
         data = {"username": "testuser", "password": "wrongpass"}
@@ -133,7 +133,7 @@ class LoginViewTests(TestCase):
     def test_authenticated_user_redirected_from_login(self):
         self.client.login(username="testuser", password="testpass123")
         response = self.client.get(self.login_url)
-        self.assertRedirects(response, reverse("home"))
+        self.assertRedirects(response, reverse("trips:search"))
 
 
 class LogoutViewTests(TestCase):

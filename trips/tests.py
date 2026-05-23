@@ -103,7 +103,7 @@ class TripViewTests(TestCase):
         )
         self.client.login(username='p3', password='p')
         response = self.client.get(reverse('trips:search'), {'origin': 'OldTrip'})
-        self.assertContains(response, 'No se encontraron viajes')
+        self.assertContains(response, 'No hay viajes')
 
 
 class ReservationTests(TestCase):

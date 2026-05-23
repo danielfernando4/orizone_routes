@@ -27,6 +27,8 @@ class RegisterView(CreateView):
         return response
 
     def get_success_url(self):
+        if self.object.role == 'pasajero':
+            return reverse("trips:search")
         return reverse("home")
 
 
@@ -35,6 +37,8 @@ class LoginView(AuthLoginView):
     redirect_authenticated_user = True
 
     def get_success_url(self):
+        if self.request.user.role == 'pasajero':
+            return reverse("trips:search")
         return reverse("home")
 
 
