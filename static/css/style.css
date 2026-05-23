@@ -117,9 +117,9 @@ main {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: #0f2744;
+    background: #112240;
     color: #f1f5f9;
-    padding: 1rem 2rem;
+    padding: 1.1rem 2rem;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
     position: sticky;
     top: 0;
@@ -140,7 +140,7 @@ main {
 }
 
 .nav-brand a {
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     font-weight: 700;
     letter-spacing: -0.01em;
     display: flex;
@@ -154,8 +154,8 @@ main {
 }
 
 .nav-logo {
-    height: 56px;
-    min-height: 56px;
+    height: 64px;
+    min-height: 64px;
     width: auto;
     vertical-align: middle;
 }
