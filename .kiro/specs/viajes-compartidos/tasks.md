@@ -29,7 +29,7 @@
   - Configurar `config/urls.py` con `include()` para las 4 apps + admin
   - El servidor levanta con `daphne config.asgi:application` o `python manage.py runserver` y responde en `/admin/`
   - _Requirements: —_
-- [ ] 1.2 Custom User model
+- [x] 1.2 Custom User model
   - Crear `User(AbstractUser)` en `users/models.py` con campo `role = CharField(choices=[("conductor","Conductor"),("pasajero","Pasajero")], default="pasajero")`
   - Registrar User en `users/admin.py` con `UserAdmin`
   - Crear migracion inicial: `makemigrations users && migrate`
