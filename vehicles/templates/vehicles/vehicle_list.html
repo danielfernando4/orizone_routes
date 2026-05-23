@@ -23,9 +23,9 @@
             <td>{{ vehicle.brand }}</td>
             <td>{{ vehicle.model }}</td>
             <td>{{ vehicle.capacity }}</td>
-            <td>
-                <a href="{% url 'vehicles:edit' vehicle.pk %}">Editar</a>
-                <a href="{% url 'vehicles:delete' vehicle.pk %}">Eliminar</a>
+            <td class="actions-cell">
+                <a href="{% url 'vehicles:edit' vehicle.pk %}" class="btn btn-sm btn-secondary">Editar</a>
+                <a href="{% url 'vehicles:delete' vehicle.pk %}" class="btn btn-sm btn-danger">Eliminar</a>
             </td>
         </tr>
         {% endfor %}
