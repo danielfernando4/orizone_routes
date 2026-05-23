@@ -10,6 +10,10 @@ from django.views.generic import (
     DetailView, FormView, View,
 )
 
+import logging
+
+logger = logging.getLogger(__name__)
+
 from .forms import TripForm, SearchForm
 from .models import Trip, Reservation
 from .paypal_client import get_paypal_client
@@ -273,9 +277,10 @@ class CreateReservationView(LoginRequiredMixin, View):
                 reservation.paypal_order_id = order_id
                 reservation.save()
                 return redirect(approval_link)
-            except Exception:
+            except Exception as e:
+                logger.exception("PayPal create_order failed")
                 reservation.delete()
-                messages.error(request, 'Error al procesar el pago. Intenta nuevamente.')
+                messages.error(request, f'Error al procesar el pago. Intenta nuevamente. ({e})')
                 return redirect('trips:detail', pk=trip.pk)
 
 

@@ -32,6 +32,7 @@ class PayPalClient:
         )
         response.raise_for_status()
         data = response.json()
+        logger.debug(f"PayPal OAuth token obtained successfully")
         self._access_token = data["access_token"]
         return self._access_token
 
@@ -65,6 +66,8 @@ class PayPalClient:
                 headers=self._headers(),
                 timeout=30,
             )
+            if not response.ok:
+                logger.error(f"PayPal create_order failed: {response.status_code} {response.text}")
             response.raise_for_status()
             data = response.json()
 
